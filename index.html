@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Trabalhista 2026</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 450px; background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        h2 { font-size: 1.4rem; text-align: center; color: var(--primary); margin-bottom: 20px; }
+        .data-box { background: #f1f5f9; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5; }
+        .data-box div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; outline: none; }
+        input:focus { border-color: var(--primary); }
+        .result-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 8px; margin-top: 20px; }
+        .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #dbeafe; font-size: 0.95rem; }
+        .result-row:last-child { border-bottom: none; font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+        .highlight { color: #dc2626; font-weight: 600; }
+        .bonus { color: #16a34a; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Simulador de Salário 2026</h2>
+    
+    <!-- Dados de Referência de Legislação -->
+    <div class="data-box">
+        <strong>Tabela de Referência (Nacional 2026):</strong>
+        <div><span>Salário-mínimo base:</span> <strong>R$ 1.621,00</strong></div>
+        <div><span>Valor por hora:</span> <strong>R$ 7,37</strong></div>
+        <div><span>Hora extra padrão (50%):</span> <strong>R$ 11,05</strong></div>
+        <div><span>Alíquota INSS da faixa:</span> <strong>7,5%</strong></div>
+        <div><span>Cota Salário-Família:</span> <strong>R$ 67,54</strong></div>
+    </div>
+
+    <!-- Entradas do Usuário -->
+    <div class="form-group">
+        <label for="horasNormais">Horas normais trabalhadas no mês:</label>
+        <input type="number" id="horasNormais" value="220" min="0" oninput="calcular()">
+    </div>
+
+    <div class="form-group">
+        <label for="horasExtras">Horas extras de turno (50%):</label>
+        <input type="number" id="horasExtras" value="0" min="0" oninput="calcular()">
+    </div>
+
+    <div class="form-group">
+        <label for="dependentes">Número de filhos (Salário-Família):</label>
+        <select id="dependentes" onchange="calcular()">
+            <option value="0">Nenhum</option>
+            <option value="1">1 filho</option>
+            <option value="2">2 filhos</option>
+            <option value="3">3 filhos</option>
+            <option value="4">4 ou mais</option>
+        </select>
+    </div>
+
+    <!-- Resultados Atualizados em Tempo Real -->
+    <div class="result-box">
+        <div class="result-row">
+            <span>Salário Base Regular:</span>
+            <span id="resSalarioBase">R$ 1.621,00</span>
+        </div>
+        <div class="result-row">
+            <span>Horas Extras (50%):</span>
+            <span id="resHorasExtras">R$ 0,00</span>
+        </div>
+        <div class="result-row">
+            <span>Salário-Família (+):</span>
+            <span id="resSalarioFamilia" class="bonus">R$ 0,00</span>
+        </div>
+        <div class="result-row">
+            <span>Desconto INSS (-):</span>
+            <span id="resInss" class="highlight">- R$ 121,58</span>
+        </div>
+        <div class="result-row">
+            <span>Total Líquido a Receber:</span>
+            <span id="resLiquido">R$ 1.499,42</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcular() {
+    // Constantes da Legislação de 2026
+    const VALOR_HORA = 7.3676; // Aproximação legal para fechar R$1621 em 220h
+    const VALOR_HE = 11.05;
+    const COTA_FAMILIA = 67.54;
+    const TETO_FAMILIA = 1980.38;
+
+    // Captura dos inputs
+    let hNormais = parseFloat(document.getElementById('horasNormais').value) || 0;
+    let hExtras = parseFloat(document.getElementById('horasExtras').value) || 0;
+    let dependentes = parseInt(document.getElementById('dependentes').value) || 0;
+
+    // Cálculos Proporcionais/Brutos
+    let salarioBaseCalculado = hNormais * VALOR_HORA;
+    
+    // Ajuste para travar no mínimo cheio caso a jornada informada seja a mensal completa (220h)
+    if(hNormais === 220) { salarioBaseCalculado = 1621.00; }
+    
+    let totalHE = hExtras * VALOR_HE;
+    let salarioBrutoParaInss = salarioBaseCalculado + totalHE;
+
+    // Cálculo Progressivo do INSS para 2026
+    let descontoInss = 0;
+    if (salarioBrutoParaInss <= 1621.00) {
+        descontoInss = salarioBrutoParaInss * 0.075;
+    } else {
+        // Primeira faixa cheia
+        descontoInss = 1621.00 * 0.075;
+        // Restante na segunda faixa (9%)
+        let restante = salarioBrutoParaInss - 1621.00;
+        descontoInss += restante * 0.09;
+    }
+
+    // Validação do direito ao Salário-Família
+    let totalSalarioFamilia = 0;
+    if (salarioBrutoParaInss <= TETO_FAMILIA) {
+        totalSalarioFamilia = dependentes * COTA_FAMILIA;
+    }
+
+    // Total Líquido
+    let liquido = salarioBrutoParaInss - descontoInss + totalSalarioFamilia;
+
+    // Atualização da Tela Formatada em Moeda Corrente
+    document.getElementById('resSalarioBase').innerText = salarioBaseCalculado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('resHorasExtras').innerText = totalHE.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('resSalarioFamilia').innerText = totalSalarioFamilia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('resInss').innerText = "- " + descontoInss.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('resLiquido').innerText = liquido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+// Executa o cálculo inicial ao carregar a página
+calcular();
+</script>
+
+</body>
+</html>
