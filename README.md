@@ -1,9 +1,5 @@
 # 📱 Calculadora Trabalhista Interativa - Salário Mínimo 2026
 
-![Ano 2026](https://shields.io)
-![Plataforma Mobile](https://shields.io)
-![Licença MIT](https://shields.io)
-
 Aplicativo web simples, responsivo e interativo desenvolvido para demonstrar os custos de funcionários urbanos (turno diurno) com base no **Salário Mínimo de 2026 (R$ 1.621,00)**. 
 
 Ideal para apresentar valores a clientes diretamente pela tela do celular em tempo real.
